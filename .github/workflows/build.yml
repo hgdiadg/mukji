@@ -1,0 +1,68 @@
+name: 앱 빌드 및 사이트 배포
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 처음 한 번 - 소스 파일 풀기
+        if: hashFiles('bundle.b64') != ''
+        run: |
+          base64 -d bundle.b64 | tar xz
+          rm bundle.b64
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "소스 파일 풀기"
+          git push origin HEAD:main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: 지도·글꼴 라이브러리 받기
+        run: |
+          mkdir -p web/vendor /tmp/np && cd /tmp/np
+          npm pack maplibre-gl@4.7.1 pretendard@1.3.9
+          tar xzf maplibre-gl-4.7.1.tgz && cp package/dist/maplibre-gl.js package/dist/maplibre-gl.css "$GITHUB_WORKSPACE/web/vendor/" && rm -rf package
+          tar xzf pretendard-1.3.9.tgz && cp package/dist/web/variable/woff2/PretendardVariable.woff2 "$GITHUB_WORKSPACE/web/vendor/"
+      - name: APK 만들기
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          base64 -d android/keystore.b64 > android/keystore.jks
+          rm -rf android/app/src/main/assets/www && mkdir -p android/app/src/main/assets
+          cp -r web android/app/src/main/assets/www
+          cd android && gradle assembleRelease --no-daemon
+      - name: 사이트 묶기
+        run: |
+          mkdir -p public
+          cp -r site/* public/
+          cp -r web public/app
+          cp android/app/build/outputs/apk/release/app-release.apk public/mukji.apk
+          echo "1.0.${{ github.run_number }}" > public/version.txt
+          touch public/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
