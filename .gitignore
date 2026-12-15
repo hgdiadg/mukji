@@ -1,0 +1,9 @@
+android/keystore.jks
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/app/src/main/assets/www/
+web/vendor/*
+!web/vendor/.keep
+public/

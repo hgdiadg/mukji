@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>오늘뭐먹지</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <!-- 찾기 -->
+  <section class="tab active" id="tab-search">
+    <div class="mapwrap" id="mapwrap">
+      <div id="map"></div>
+      <div class="float">
+        <div class="sbox">
+          <span class="sicon" data-ic="search"></span>
+          <input id="q" type="search" placeholder="식당, 메뉴, 지역 검색" enterkeyhint="search" autocomplete="off">
+          <button id="locBtn" class="iconbtn" aria-label="내 위치" data-ic="locate-fixed"></button>
+        </div>
+        <div class="chips" id="catChips"></div>
+      </div>
+      <button class="research hidden" id="research">이 지역에서 다시 찾기</button>
+      <button class="mapsize" id="mapSize" aria-label="지도 크기" data-ic="maximize-2"></button>
+    </div>
+    <div class="panel">
+      <div class="phead">
+        <div class="area"><b id="areaName">위치 확인 중</b><span id="count"></span></div>
+        <select id="fSort" class="sel">
+          <option value="dist">거리순</option><option value="rating">내 평점순</option>
+          <option value="reviews">내 리뷰순</option><option value="name">이름순</option>
+        </select>
+      </div>
+      <div class="filters">
+        <select id="fRadius" class="fbtn">
+          <option value="500">반경 500m</option><option value="1000" selected>반경 1km</option>
+          <option value="2000">반경 2km</option><option value="3000">반경 3km</option><option value="5000">반경 5km</option>
+        </select>
+        <button class="fbtn" data-f="open">영업 중</button>
+        <button class="fbtn" data-f="r4">내 평점 4+</button>
+        <button class="fbtn" data-f="fav">찜한 곳</button>
+        <button class="fbtn" data-f="new">안 가본 곳</button>
+      </div>
+      <div id="list" class="list"></div>
+      <div id="srcInfo" class="srcinfo"></div>
+    </div>
+  </section>
+
+  <!-- 랜덤 -->
+  <section class="tab" id="tab-random">
+    <header class="ph"><h1>오늘 뭐 먹지</h1><p>고민될 땐 한 번 돌려 보세요</p></header>
+    <div class="utabs" id="rMode">
+      <button data-m="menu" class="on">메뉴</button>
+      <button data-m="cat">음식 종류</button>
+      <button data-m="place">주변 식당</button>
+      <button data-m="taste">내 취향</button>
+    </div>
+    <div class="pad">
+      <div class="reel" id="slot"><div class="reel-in" id="slotIn">?</div></div>
+      <button class="cta" id="spinBtn"><span data-ic="dices"></span><span id="spinTxt">돌리기</span></button>
+      <details class="opts">
+        <summary>추첨 조건</summary>
+        <div class="orow"><span>거리</span>
+          <select id="rRadius" class="sel"><option value="500">500m</option><option value="1000" selected>1km</option><option value="2000">2km</option><option value="3000">3km</option></select></div>
+        <div class="orow"><span>가격대</span>
+          <select id="rPrice" class="sel"><option value="0">상관없음</option><option value="1">저렴하게</option><option value="2">보통까지</option></select></div>
+        <label class="orow chk"><input type="checkbox" id="rOpen"><span>영업 중인 곳만 (시간 정보가 있는 곳)</span></label>
+        <div class="olbl">빼고 싶은 종류</div>
+        <div class="chips wrap" id="rExclude"></div>
+      </details>
+      <div id="rResult"></div>
+    </div>
+  </section>
+
+  <!-- 저장 -->
+  <section class="tab" id="tab-saved">
+    <header class="ph"><h1>저장</h1></header>
+    <div class="utabs" id="sMode">
+      <button data-s="fav" class="on">즐겨찾기</button>
+      <button data-s="wish">가볼 곳</button>
+      <button data-s="visited">다녀온 곳</button>
+      <button data-s="lists">내 목록</button>
+      <button data-s="rand">추첨 기록</button>
+    </div>
+    <div class="pad">
+      <div class="sbox flat"><span class="sicon" data-ic="search"></span><input id="sQ" type="search" placeholder="저장한 곳에서 찾기"></div>
+      <div id="sList" class="list"></div>
+    </div>
+  </section>
+
+  <!-- 내 정보 -->
+  <section class="tab" id="tab-me">
+    <header class="ph">
+      <div class="profile">
+        <label class="avatar" id="avatar"><input type="file" accept="image/*" id="avatarIn" hidden><span id="avatarImg"></span></label>
+        <div class="pinfo"><input id="nick" class="nick" placeholder="닉네임을 정해 주세요"><div class="stats" id="stats"></div></div>
+      </div>
+    </header>
+    <div class="group">
+      <div class="gt">음식 취향</div>
+      <div class="hint">한 번 누르면 좋아함, 두 번 누르면 안 먹음</div>
+      <div class="chips wrap" id="taste"></div>
+    </div>
+    <div class="group">
+      <div class="gt">내가 쓴 리뷰</div>
+      <div id="myReviews"></div>
+    </div>
+    <div class="group">
+      <div class="gt">최근 기록 <button class="tlink" id="clearHist">지우기</button></div>
+      <div id="hist"></div>
+    </div>
+    <div class="group">
+      <div class="gt">식당 사진·정보 더 정확하게</div>
+      <div class="hint">기본 데이터(오픈스트리트맵)는 무료지만 빠진 식당이 많고 가게 사진이 없어요. 카카오 개발자 사이트에서 무료로 받는 <b>REST API 키</b>를 넣으면 카카오맵 식당 목록과 실제 사진이 나와요.</div>
+      <div class="keyrow"><input id="kakaoKey" class="inp" placeholder="카카오 REST API 키" autocomplete="off"><button class="btn dark" id="saveKey">저장</button></div>
+      <button class="tlink" data-u="https://developers.kakao.com/console/app">키 받는 곳 열기</button>
+    </div>
+    <div class="group">
+      <div class="gt">앱 정보</div>
+      <div class="hint">리뷰·찜·메모는 이 폰 안에만 저장돼요. 실시간 웨이팅과 다른 사람 리뷰는 매장 연동·서버가 있어야 해서 아직 없어요.</div>
+      <button class="tlink danger" id="resetAll">모든 데이터 지우기</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-t="search" class="on"><span data-ic="map"></span>찾기</button>
+  <button data-t="random"><span data-ic="dices"></span>랜덤</button>
+  <button data-t="saved"><span data-ic="heart"></span>저장</button>
+  <button data-t="me"><span data-ic="user"></span>내 정보</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><button class="sx" id="sheetX" aria-label="닫기" data-ic="x"></button><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="icons.js"></script>
+<script src="menus.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

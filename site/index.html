@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘뭐먹지 — 주변 식당 찾기와 메뉴 랜덤 추천</title>
+<meta name="description" content="지도에서 주변 식당을 찾고, 뭘 먹을지 모를 땐 랜덤으로 정해 주는 안드로이드 앱">
+<meta property="og:title" content="오늘뭐먹지">
+<meta property="og:description" content="주변 식당 지도 + 메뉴 랜덤 추천. 안드로이드 앱 바로 받기">
+<meta property="og:image" content="icon-512.png">
+<link rel="icon" href="icon-512.png">
+<style>
+@font-face{font-family:"Pretendard";src:url(app/vendor/PretendardVariable.woff2) format("woff2-variations");font-weight:45 920;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#16181D;--sub:#5F6570;--faint:#A1A6AF;--line:#ECEDEF;--bg2:#F4F5F6;--acc:#EE4B2B}
+body{margin:0;font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);letter-spacing:-.02em;-webkit-font-smoothing:antialiased;background:#fff}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.logo img{width:32px;height:32px;border-radius:8px}
+nav a.dl-s{font-size:14px;font-weight:700;text-decoration:none;padding:9px 14px;border-radius:9px;background:var(--ink);color:#fff}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:48px 0 72px}
+.eyebrow{font-size:14px;font-weight:700;color:var(--acc)}
+h1{font-size:54px;line-height:1.12;letter-spacing:-.05em;margin:12px 0 18px;font-weight:850}
+.lead{font-size:19px;line-height:1.6;color:var(--sub);margin:0 0 32px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 22px;border-radius:14px;font-size:17px;font-weight:700;text-decoration:none}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.sec{background:var(--bg2)}
+.meta{margin-top:14px;font-size:13.5px;color:var(--faint)}
+.phone{justify-self:center;width:340px;height:700px;border-radius:46px;background:#111;padding:12px;box-shadow:0 30px 60px -20px rgba(20,24,30,.35)}
+.phone iframe{width:100%;height:100%;border:0;border-radius:36px;background:#fff}
+section{padding:72px 0;border-top:1px solid var(--line)}
+h2{font-size:34px;letter-spacing:-.04em;margin:0 0 10px}
+.sub{color:var(--sub);font-size:17px;margin:0 0 40px;line-height:1.6}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.feat svg{color:var(--acc)}
+.feat h3{font-size:18px;margin:14px 0 8px}
+.feat p{margin:0;color:var(--sub);line-height:1.6;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.step{background:var(--bg2);border-radius:18px;padding:22px}
+.step::before{counter-increment:s;content:counter(s);display:flex;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;align-items:center;justify-content:center;font-size:14px}
+.step h3{font-size:17px;margin:14px 0 6px}
+.step p{margin:0;color:var(--sub);font-size:14.5px;line-height:1.6}
+.note{margin-top:22px;font-size:14px;color:var(--sub);line-height:1.7;background:#FFF6F3;border-radius:14px;padding:16px 18px}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{font-weight:700;font-size:16.5px;cursor:pointer}
+.faq p{color:var(--sub);line-height:1.7;margin:10px 0 0;font-size:15px}
+footer{padding:36px 0 56px;color:var(--faint);font-size:13px;border-top:1px solid var(--line);line-height:1.7}
+@media(max-width:860px){
+  h1{font-size:38px}.lead{font-size:17px}
+  .hero{grid-template-columns:1fr;padding:24px 0 48px}
+  .phone{display:none}
+  .feats,.steps{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){.feats,.steps{grid-template-columns:1fr}.btn{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo"><img src="icon-512.png" alt="">오늘뭐먹지</div>
+    <a class="dl-s" href="mukji.apk" download>앱 받기</a>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">안드로이드 무료 앱</div>
+      <h1>뭐 먹을지<br>고민하는 시간을<br>줄여 드려요</h1>
+      <p class="lead">지도에서 주변 식당을 한눈에 보고, 정 모르겠으면 랜덤으로 돌려서 정하세요. 메뉴 사진과 영상까지 바로 볼 수 있어요.</p>
+      <div class="btns">
+        <a class="btn pri" href="mukji.apk" download>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+          APK 내려받기</a>
+        <a class="btn sec" href="app/">웹에서 먼저 써보기</a>
+      </div>
+      <div class="meta">버전 <span id="ver">1.0</span> · 약 2.5MB · 안드로이드 7.0 이상</div>
+    </div>
+    <div class="phone"><iframe src="app/" title="앱 미리보기" allow="geolocation"></iframe></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>이런 걸 할 수 있어요</h2>
+    <p class="sub">가입 없이 바로 쓰고, 기록은 내 폰에만 저장돼요.</p>
+    <div class="feats">
+      <div class="feat">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>
+        <h3>지도로 주변 식당</h3><p>내 위치 주변 식당을 지도와 목록으로 보고, 음식 종류·거리·영업 중으로 골라요.</p></div>
+      <div class="feat">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg>
+        <h3>랜덤 추천</h3><p>메뉴, 음식 종류, 주변 식당 중에서 돌려 정해요. 싫은 종류는 빼고, 가격대도 정할 수 있어요.</p></div>
+      <div class="feat">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        <h3>사진과 영상</h3><p>추천된 메뉴의 실제 사진, 먹는 영상과 조리 영상을 바로 열어 봐요.</p></div>
+      <div class="feat">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <h3>나만의 기록</h3><p>즐겨찾기, 가볼 곳, 다녀온 곳, 별점 리뷰와 사진, 메모를 남겨요.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>갤럭시에 설치하는 법</h2>
+    <p class="sub">플레이스토어 없이 파일로 바로 설치해요. 1분이면 끝나요.</p>
+    <div class="steps">
+      <div class="step"><h3>파일 받기</h3><p>폰에서 이 페이지를 열고 <b>APK 내려받기</b>를 눌러요. 경고가 뜨면 <b>다운로드</b>를 눌러요.</p></div>
+      <div class="step"><h3>파일 열기</h3><p>다운로드가 끝나면 알림이나 ‘내 파일 → 다운로드’에서 <b>mukji.apk</b>를 눌러요.</p></div>
+      <div class="step"><h3>설치 허용</h3><p>‘출처를 알 수 없는 앱’ 안내가 나오면 <b>설정</b> → <b>이 출처 허용</b>을 켜고 뒤로 돌아와요.</p></div>
+      <div class="step"><h3>설치</h3><p><b>설치</b>를 누르면 끝. 처음 열 때 <b>위치 권한</b>을 허용해야 주변 식당이 보여요.</p></div>
+    </div>
+    <div class="note">‘Play 프로텍트’ 경고가 뜨는 건 플레이스토어를 거치지 않은 앱이라서예요. <b>세부정보 더보기 → 무시하고 설치</b>를 누르면 돼요. 새 버전이 나오면 같은 방법으로 다시 설치하면 기존 기록은 그대로 남아요.</div>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>식당이 몇 개 안 보여요</summary><p>기본으로는 무료 지도 데이터(오픈스트리트맵)를 써서 빠진 식당이 있어요. 앱의 ‘내 정보’에 카카오 개발자 사이트에서 무료로 받는 REST API 키를 넣으면 카카오맵 식당 목록과 가게 사진이 나와요.</p></details>
+    <details><summary>실시간 웨이팅이나 다른 사람 리뷰는 없나요?</summary><p>아직 없어요. 웨이팅은 가게의 대기 시스템과 연결돼야 하고, 다른 사람 리뷰는 서버가 있어야 해서 다음 단계로 준비하고 있어요.</p></details>
+    <details><summary>내 리뷰와 찜 목록은 어디에 저장되나요?</summary><p>내 폰 안에만 저장돼요. 앱을 지우면 같이 지워져요.</p></details>
+    <details><summary>아이폰에서도 되나요?</summary><p>앱 파일은 안드로이드 전용이에요. 아이폰은 위의 ‘웹에서 먼저 써보기’로 쓸 수 있어요.</p></details>
+  </div>
+</section>
+
+<div class="wrap"><footer>
+  오늘뭐먹지 · 만든 사람 김성준<br>
+  지도 © OpenFreeMap, © OpenStreetMap 기여자 · 식당 정보 © OpenStreetMap 기여자 / 카카오(키 사용 시) · 아이콘 Lucide · 글꼴 Pretendard
+</footer></div>
+<script>fetch('version.txt').then(r=>r.ok?r.text():'').then(t=>{if(t.trim())document.getElementById('ver').textContent=t.trim()}).catch(()=>{})</script>
+</body>
+</html>
